@@ -148,8 +148,10 @@ python -I _claude/tools/tracker.py write <scratch>/rows.json
 One per new `Tracker` row, after the rows are verified. Content rules: `Cover-Letters-Prompt.md`.
 
 ```
+python -I _claude/tools/slop.py <scratch>/letter_<id>.json     # AI-slop review: 0 FAIL first
 python -I _claude/tools/letter.py <scratch>/letter_<id>.json   # one page or it refuses
 python -I _claude/tools/cv.py <scratch>/cv_<id>.json           # ≤2 pages or it refuses
+python -I _claude/tools/slop.py <the new CV .txt>              # 0 FAIL; colon WARNs are fine on CVs
 ```
 
 * `letter.json`: `{"id","company","date","recipient":[…],"salutation","opening","why",
@@ -159,6 +161,10 @@ python -I _claude/tools/cv.py <scratch>/cv_<id>.json           # ≤2 pages or i
 * Both read name, contact line and headline from `docs/Resume.md`. Letters need Microsoft Word
   (COM export); CVs need Chrome or Edge.
 * `cv.py` splits a skills line on commas — **don't put commas inside a skill's brackets**.
+* **No dash glyphs go out.** `letter.py` refuses em/en dashes (its requirement/evidence separator
+  is a colon); `cv.py` rewrites Resume.md's dashes on the way out and refuses to save if any are
+  left. `slop.py` catches the rest (clichés, negative parallelism, padding, US spelling). Rules:
+  `Cover-Letters-Prompt.md` → AI-slop review.
 
 ### 6b. Review every generated CV
 
@@ -172,7 +178,8 @@ scripts are local-only). Then for each new CV:
 2. Quick review against the JD (skill's quick-review template): up to five material findings.
 3. Fix only through `docs/Resume.md` or the tailoring JSON. Anything needing a new fact → a
    question for the user, never a CV line. Record the answer in `docs/` with the date.
-4. Re-run `cv.py`, confirm ≤2 pages and no leaked notes; report findings with the letter list.
+4. Re-run `cv.py`, confirm ≤2 pages and no leaked notes, run `slop.py` on the CV .txt (0 FAIL);
+   report findings with the letter list.
 
 ---
 

@@ -23,6 +23,7 @@ several weeks of real daily runs.
 | `_claude/tools/tracker.py` | Safe xlsx writer: check / dump / write / set / outcomes-sync / outcome |
 | `_claude/tools/cv.py` | Builds a 1–2 page CV PDF+TXT from `docs/Resume.md`, tailored per job (reorder only) |
 | `_claude/tools/letter.py` | Builds a one-page letter PDF+TXT via Word |
+| `_claude/tools/slop.py` | AI-slop review for letters and CVs: dash glyphs, clichés, negative parallelism, padding, US spelling |
 | `.claude/skills/getjobs/SKILL.md` | The `/getjobs` command |
 | `docs/Resume.md`, `docs/Context-Brief.md` | Templates for YOUR material (sample person "Alex Example") |
 | `Job-Search_Tracker.xlsx` | Blank tracker: Tracker / Rejected / Data tabs (Outcomes is added automatically) |
@@ -71,6 +72,9 @@ several weeks of real daily runs.
   applying to jobs that need a system you've never used.
 * **Borderline review and overrule** step, with grouped, numbered borderlines.
 * **Every CV reviewed against the job** before it goes, fixing only from facts you've stated.
+* **AI-slop review** on every letter and CV (`slop.py`, rules adapted from
+  [se-uhd/ai-slop-skill](https://github.com/se-uhd/ai-slop-skill), CC BY 4.0). No em dashes go
+  out: the builders refuse them, because detectors flag them first.
 * **Ask, don't guess:** anything not in `docs/` becomes a question, and every answer is recorded
   so the next letter and form match. Multiple-choice "yes" answers get a follow-up for detail.
 * An **Outcomes** tab tracks what's progressing and stops you re-applying to a rejection.

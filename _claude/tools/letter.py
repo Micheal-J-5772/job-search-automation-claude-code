@@ -60,7 +60,7 @@ def para(text, after, bold=False, size=None, style=None):
 def bullet(req, ev):
     return ('<w:p><w:pPr><w:pStyle w:val="ListBullet"/><w:spacing w:after="80"/></w:pPr>'
             '<w:r><w:rPr><w:b/></w:rPr><w:t xml:space="preserve">%s</w:t></w:r>'
-            '<w:r><w:t xml:space="preserve"> — %s</w:t></w:r></w:p>' % (esc(req), esc(ev)))
+            '<w:r><w:t xml:space="preserve">: %s</w:t></w:r></w:p>' % (esc(req), esc(ev)))
 
 
 def body_xml(L):
@@ -111,7 +111,7 @@ def plain_text(L):
     lines = [NAME, CONTACT, HEADLINE, "", L["date"], ""] + (L.get("recipient") or []) + [""]
     lines += [L["salutation"], "", L["opening"], "", L["why"], "",
               "Mapping directly to your requirements:"]
-    lines += ["- %s — %s" % (r, e) for r, e in L["mapping"]]
+    lines += ["- %s: %s" % (r, e) for r, e in L["mapping"]]
     lines += [""] + ([L["close"], ""] if L.get("close") else []) + [SIGNOFF, NAME, ""]
     return "\n".join(lines)
 
@@ -123,6 +123,10 @@ def main():
         sys.exit("mapping block needs 3-6 pairs, got %d" % len(L["mapping"]))
     company = re.sub(r"[^A-Za-z0-9]+", "-", L["company"]).strip("-")
     stem = "%s-%s-%s-%s-Cover-Letter" % (L["id"], COUNTRY, LANG, company)
+    # No dash glyphs in a letter: AI detectors flag them. Run slop.py on the letter JSON first, too.
+    bad = [n for g, n in (("—", "em dash"), ("–", "en dash"), ("―", "horizontal bar")) if g in plain_text(L)]
+    if bad:
+        sys.exit("letter contains dash glyph(s) %s - rewrite with a full stop, comma or colon. Nothing saved." % bad)
     tmp = tempfile.mkdtemp()
     docx = os.path.join(tmp, stem + ".docx")
     pdf = os.path.join(tmp, stem + ".pdf")

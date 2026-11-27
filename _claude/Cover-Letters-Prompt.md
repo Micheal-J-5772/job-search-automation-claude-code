@@ -52,6 +52,34 @@ interview prep but are not letter material unless the brief says otherwise.
   for leaving you never volunteer>`
 * Notice period / start date: say it in the close only if the posting raises it.
 
+## AI-slop review — every letter and CV
+
+Recruiters and ATS screens run AI detectors, and the first thing they flag is the em dash. So:
+
+* **Run `python -I _claude/tools/slop.py <scratch>/letter_<id>.json` before `letter.py`.**
+  **0 FAIL** is required. Each WARN is a reason to re-read that passage in context, not to
+  rewrite one that already works: never edit only to move a count.
+* **Run it on every CV .txt too** after `cv.py`. 0 FAIL needed; the semicolon/colon WARNs are
+  letter rules and are expected on CV bullets.
+* `letter.py` refuses any em/en-dash glyph; `cv.py` rewrites `docs/Resume.md`'s dashes on the
+  way out (date ranges become "Jan 2023 - Present", a project's " — " becomes a colon) and
+  refuses to save if one is left. `Resume.md` itself can keep its dashes.
+* What FAILs:
+  - Dash glyphs (— –) anywhere in your own words. Use a full stop, comma, colon or "such as".
+  - Negative parallelism ("not just X but Y", "one test, not two"). State the positive claim.
+  - Cover-letter clichés (excited to, passionate about, proven track record, keen to,
+    fast-paced, team player), catalogue tropes (delve, tapestry, testament, journey, realm),
+    padding ("in order to"), formulaic openers and closers ("In today's…", "In conclusion").
+  - American spelling. Writing US English? Run it as `SLOP_SPELLING=us python -I …` (or set
+    the variable once) and the spelling check is skipped.
+* What WARNs: restricted words with a plainer swap (leverage, utilise, navigate, robust,
+  seamless, honed; magic adverbs like truly, genuinely, quietly), more than 2 hedges in a
+  paragraph, more than one semicolon in a paragraph, over 5 colons + semicolons in a letter,
+  three same-length sentences in a row, lots of "X, Y and Z" lists.
+* Their requirement in a mapping pair is quoted verbatim, so only your evidence half is checked.
+* Rules adapted from [se-uhd/ai-slop-skill](https://github.com/se-uhd/ai-slop-skill)
+  (`rules-general.md`, CC BY 4.0), cut down for one-page letters. Local only; nothing fetched.
+
 ## Letter structure — four parts (`letter.py` fields)
 
 1. **opening** — one or two sentences placing me at the level the posting asks for.
@@ -81,6 +109,7 @@ interview prep but are not letter material unless the brief says otherwise.
 ## Before calling a letter done
 
 - [ ] One page, verified — not assumed
+- [ ] `slop.py` on the letter JSON shows **0 fail**; every WARN re-read in context
 - [ ] Company named, and something specific about them stated
 - [ ] Every claim traceable to `docs/`; nothing implied that isn't there
 - [ ] No guardrail breaches
@@ -88,6 +117,7 @@ interview prep but are not letter material unless the brief says otherwise.
 - [ ] The matching CV was reviewed with the `cyber-resume-reviewer` skill against the posting
       (runbook §6b); fixes made only from facts in `docs/`, open questions raised with me
 - [ ] `grep` the new CV .txt for internal notes ("Stated by", "Honest gap", "interview prep") — none
+- [ ] `slop.py` on the new CV .txt shows **0 fail**
 
 ---
 

@@ -161,7 +161,7 @@ def render_html(cv, sections):
                 '%s<span class="rd">%s</span></div><ul>%s</ul></div>'
                 % (md_inline(e["title"]), md_inline(e["company"]),
                    '<span class="dom">(%s)</span>' % md_inline(e["domain"]) if e["domain"] else "",
-                   md_inline(e["dates"].replace("–", " – ")),
+                   md_inline(e["dates"]),
                    "".join("<li>%s</li>" % md_inline(b) for b in e["bullets"]))
                 for e in cv["experience"])
             parts.append("<section><h2>Experience</h2>%s</section>" % roles)
@@ -175,7 +175,7 @@ def render_html(cv, sections):
                           "education": ("education", "Education")}[s]
             parts.append("<section><h2>%s</h2><ul%s>%s</ul></section>"
                          % (label, ' class="cols"' if key == "certifications" else "", "".join("<li>%s</li>" % md_inline(x) for x in cv[key])))
-    return """<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><title>%(name)s — CV</title><style>
+    return """<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><title>%(name)s CV</title><style>
 @font-face{font-family:Hanken;src:url('%(h4)s');font-weight:400}
 @font-face{font-family:Hanken;src:url('%(h5)s');font-weight:500}
 @font-face{font-family:Schibsted;src:url('%(s5)s');font-weight:500}
@@ -233,7 +233,7 @@ def plain_text(cv, sections):
         elif s == "experience":
             L.append("EXPERIENCE")
             for e in cv["experience"]:
-                L.append("%s — %s (%s)" % (e["title"], e["company"], e["dates"]))
+                L.append("%s, %s (%s)" % (e["title"], e["company"], e["dates"]))
                 L += ["- " + b for b in e["bullets"]] + [""]
         elif s == "skills":
             L += ["SKILLS"] + ["%s: %s" % (g["group"], ", ".join(g["items"])) for g in cv["skills"]] + [""]
@@ -266,12 +266,39 @@ def to_pdf(html_text, pdf):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+DASH_GLYPHS = ("—", "–", "―")
+
+
+def deslop(cv):
+    """No em/en dashes on CVs: AI detectors flag them. Resume.md keeps its dashes; this rewrites them
+    on the way out. Ranges with digits ("Aug 2024–Oct 2026") become " - ", joined words
+    ("hardware–software") a hyphen, and a " — " separator a colon after a project name, else a comma."""
+    def fix(x, sep=", "):
+        x = re.sub(r"\s*–\s*", lambda m: " - " if " " in m.group(0) else "–", x)
+        x = re.sub(r"(?<=\d)–(?=\w)|(?<=\w)–(?=\d)|(?<=\d)–|–(?=Present)", " - ", x)
+        x = x.replace("–", "-")
+        x = x.replace(" — ", sep, 1).replace(" — ", ", ").replace("—", ", ")
+        return x
+    cv["summary"], cv["title"] = fix(cv["summary"]), fix(cv["title"])
+    for e in cv["experience"]:
+        for k in ("title", "company", "dates", "domain"):
+            if e.get(k):
+                e[k] = fix(e[k])
+        e["bullets"] = [fix(b) for b in e["bullets"]]
+    for g in cv["skills"]:
+        g["items"] = [fix(i) for i in g["items"]]
+    cv["projects"] = [fix(x, ": ") for x in cv["projects"]]
+    for k in ("certifications", "education"):
+        cv[k] = [fix(x) for x in cv[k]]
+    return cv
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     md = open(RESUME, encoding="utf-8").read()
     cv = parse(md)
     t = json.load(open(sys.argv[1], encoding="utf-8")) if len(sys.argv) > 1 else {}
-    cv = tailor(cv, t, md)
+    cv = deslop(tailor(cv, t, md))
     sections = t.get("sections") or ["summary", "experience", "skills", "projects", "certifications", "education"]
     if sorted(sections) != sorted(["summary", "experience", "skills", "projects", "certifications", "education"]):
         die("sections must list all six sections exactly once (reorder only)")
@@ -284,6 +311,9 @@ def main():
     else:
         stem, dirs = re.sub(r"[^A-Za-z0-9]+", "-", cv["name"]).strip("-") + "-CV", [ROOT]
     tmp_pdf = os.path.join(tempfile.gettempdir(), stem + ".pdf")
+    left = [g for g in DASH_GLYPHS if g in html_text or g in plain_text(cv, sections)]
+    if left:
+        die("CV still contains dash glyph(s) %s - fix deslop() or the tailoring. Nothing saved." % left)
     pages = to_pdf(html_text, tmp_pdf)
     if not 1 <= pages <= MAX_PAGES:
         die("%s rendered at %d pages — must be 1–%d. Nothing saved." % (stem, pages, MAX_PAGES))

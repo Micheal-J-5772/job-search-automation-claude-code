@@ -12,7 +12,8 @@ The project root (the folder containing this `.claude/`) is the "Job Search" fol
 2. Read `_claude/GetJobs-Runbook.md` — mechanics only.
 3. For cover letters and CVs, follow `_claude/Cover-Letters-Prompt.md`, using
    `_claude/Cover-Letter_TEMPLATE.docx` as the shell, and review every CV with the
-   `cyber-resume-reviewer` skill (runbook §6b).
+   `cyber-resume-reviewer` skill (runbook §6b). Run `_claude/tools/slop.py` on every letter
+   JSON before `letter.py`, and on every CV .txt after `cv.py`: 0 FAIL before anything goes out.
 4. Source material lives in `docs/`. Never state a claim that is not traceable to it.
 
 **Refuse to run a screen while `_claude/GetJobs-Prompt.md` still contains `<ENTER` or `<ADD`
