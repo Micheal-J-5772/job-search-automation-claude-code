@@ -6,7 +6,7 @@ Usage (from the project root):
                                                      #   in cover-letters-wip/ and -bak/
 tailor.json (every key optional except id/company):
     {"id": "2", "company": "Acme Ltd",
-     "headline": "Test Automation Engineer",             # must be a title held / on the resume
+     "headline": "Test Automation Engineer",             # a title held, or a **Headline alternatives:** entry
      "summary": "...",                                   # numbers must appear in Resume.md
      "sections": ["summary","experience","skills","projects","certifications","education"],
      "group_order": ["Software testing", ...],         # skill groups, by name
@@ -82,6 +82,9 @@ def parse(md):
           "linkedin": opt("LinkedIn"),
           "summary": re.sub(r"\s+", " ", field("Summary")).strip(),
           "github": opt("GitHub"), "website": opt("Website"), "links": []}
+    # Optional "**Headline alternatives:** Developer; QA Engineer" - honest self-descriptions you
+    # have approved for the CV headline only, beyond the job titles you have actually held.
+    cv["alt_titles"] = [s.strip() for s in opt("Headline alternatives").split(";") if s.strip()]
     cv["experience"] = []
     for head, body in re.findall(r"^### (.+?)$(.*?)(?=^### |\Z)", section(md, "Experience"), re.M | re.S):
         m = re.match(r"(.+?) — (.+?) \((.+?)\)(?: — (.+))?$", head.strip())
@@ -125,7 +128,7 @@ def keep_opt(items, inc, used):
 
 
 def tailor(cv, t, md):
-    titles = {cv["title"]} | {e["title"] for e in cv["experience"]}
+    titles = {cv["title"]} | {e["title"] for e in cv["experience"]} | set(cv["alt_titles"])
     inc, used = set(t.get("include", [])), set()
     for e in cv["experience"]:
         e["bullets"] = keep_opt(e["bullets"], inc, used)
@@ -147,7 +150,7 @@ def tailor(cv, t, md):
     if t.get("headline"):
         for part in t["headline"].split(" | "):
             if part not in titles:
-                die("headline part %r is not a title on the resume (%s)" % (part, sorted(titles)))
+                die("headline part %r is not a title or headline alternative on the resume (%s)" % (part, sorted(titles)))
         cv["title"] = t["headline"]
     if t.get("summary"):
         for num in re.findall(r"\d+\+?", t["summary"]):

@@ -13,6 +13,7 @@
 **LinkedIn:** https://www.linkedin.com/in/your-profile
 **GitHub:** https://github.com/your-username
 **Website:** https://www.example.com
+**Headline alternatives:** QA Engineer; Developer
 **Summary:** 4+ years in software QA and test automation across web and API testing, regression
 and release testing. ISTQB-certified.
 
@@ -44,6 +45,10 @@ and release testing. ISTQB-certified.
 > file says `"include": ["name"]`. Use them for true facts that only suit some roles.
 > **GitHub:** and **Website:** are optional and only shown when the tailoring file says
 > `"links": true` (e.g. developer roles, where the reader will look).
+> **Headline alternatives:** is optional: semicolon-separated ways you honestly describe
+> yourself that aren't a job title you've held. A tailored CV's "headline" may use them
+> (alone or joined with " | "); they never appear anywhere else. Only list ones you'd defend
+> at interview, e.g. "Developer" if you've shipped real code, even with a tester title.
 
 ## Certifications
 - ISTQB Foundation — BCS, Mar 2022

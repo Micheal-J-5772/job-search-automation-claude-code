@@ -165,6 +165,9 @@ python -I _claude/tools/slop.py <the new CV .txt>              # 0 FAIL; colon W
   - `"omit": ["<bullet prefix>"]` leaves those experience bullets off this one CV. Each prefix
     must match exactly one bullet. Only when the user asks to trim a CV, never to hide a gap.
   - `"links": true` adds Resume.md's `**GitHub:**` / `**Website:**` to the contact line.
+  - `"headline"` must be the resume's Title, a job title held, or an entry on the optional
+    `**Headline alternatives:**` line (semicolon-separated), joined with " | " if several.
+    Add an alternative only when the user approves it; never invent one to match a posting.
 * Both read name, contact line and headline from `docs/Resume.md`. Letters need Microsoft Word
   (COM export); CVs need Chrome or Edge.
 * `cv.py` splits a skills line on commas — **don't put commas inside a skill's brackets**.
