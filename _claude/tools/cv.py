@@ -12,13 +12,17 @@ tailor.json (every key optional except id/company):
      "group_order": ["Software testing", ...],         # skill groups, by name
      "items_first": {"Languages & tools": ["Python", "SQL"]},
      "cert_first": ["ISTQB"], "project_first": ["Demo"],
-     "degree": true}       # optional: if Resume.md has an "**Education (alternative wording):**"
+     "degree": true,       # optional: if Resume.md has an "**Education (alternative wording):**"
                            # line, it replaces the first Education entry unless degree is true
+     "include": ["drone"], # turn on Resume.md bullets/projects tagged "[opt:drone]" (off by default)
+     "omit": ["Tested REST APIs"],  # leave these experience bullets (by text prefix) off THIS CV
+     "links": true}        # add the **GitHub:** / **Website:** lines to the contact line
 
 Tailoring can only REORDER and EMPHASISE what Resume.md already says: an unknown skill,
 group, certificate, project, headline or number is a hard error, and nothing listed in the
-resume is ever dropped. Rendered with headless Chrome (real selectable text, single column,
-ATS-friendly); refuses anything over 2 pages.
+resume is ever dropped except an "[opt:name]" item not included, or a bullet named in "omit".
+Rendered with headless Chrome (real selectable text, single column, ATS-friendly); refuses
+anything over 2 pages.
 """
 import html
 import json
@@ -76,7 +80,8 @@ def parse(md):
           "title": field("Title").strip(), "email": field("Email").strip(),
           "phone": field("Phone").strip(), "licence": opt("Driving licence"),
           "linkedin": opt("LinkedIn"),
-          "summary": re.sub(r"\s+", " ", field("Summary")).strip()}
+          "summary": re.sub(r"\s+", " ", field("Summary")).strip(),
+          "github": opt("GitHub"), "website": opt("Website"), "links": []}
     cv["experience"] = []
     for head, body in re.findall(r"^### (.+?)$(.*?)(?=^### |\Z)", section(md, "Experience"), re.M | re.S):
         m = re.match(r"(.+?) — (.+?) \((.+?)\)(?: — (.+))?$", head.strip())
@@ -104,8 +109,41 @@ def first(lst, prefixes, what):
     return head + [x for x in lst if x not in head]
 
 
+def keep_opt(items, inc, used):
+    """Items tagged "[opt:name]" in Resume.md stay off every CV unless the tailoring file lists
+    the name in "include". For material that only suits some roles (e.g. a side venture that
+    is relevant to drone jobs and noise on software ones), so one Resume.md serves both."""
+    kept = []
+    for b in items:
+        m = re.match(r"\[opt:([\w-]+)\]\s*(.*)", b, re.S)
+        if not m:
+            kept.append(b)
+        elif m.group(1) in inc:
+            used.add(m.group(1))
+            kept.append(m.group(2))
+    return kept
+
+
 def tailor(cv, t, md):
     titles = {cv["title"]} | {e["title"] for e in cv["experience"]}
+    inc, used = set(t.get("include", [])), set()
+    for e in cv["experience"]:
+        e["bullets"] = keep_opt(e["bullets"], inc, used)
+    cv["projects"] = keep_opt(cv["projects"], inc, used)
+    if inc - used:
+        die("include %s matches no [opt:...] item in Resume.md" % sorted(inc - used))
+    # "omit": per-job list of bullet-text prefixes to leave off THIS CV only, when you ask to trim
+    # a CV (never to hide a gap). Each prefix must match exactly one experience bullet, or it is
+    # a hard error. Resume.md is untouched; no other CV is affected.
+    for p in t.get("omit", []):
+        hits = [(e, b) for e in cv["experience"] for b in e["bullets"] if b.startswith(p)]
+        if len(hits) != 1:
+            die("omit %r matches %d bullets - must match exactly one" % (p, len(hits)))
+        hits[0][0]["bullets"].remove(hits[0][1])
+    if t.get("links"):  # "links": true adds GitHub + website to the contact line
+        cv["links"] = [u for u in (cv["github"], cv["website"]) if u]
+        if not cv["links"]:
+            die('"links": true but Resume.md has no **GitHub:** or **Website:** line')
     if t.get("headline"):
         for part in t["headline"].split(" | "):
             if part not in titles:
@@ -221,6 +259,7 @@ ul.cols li{break-inside:avoid}
 
 def contact_bits(cv, li):
     bits = [cv["phone"], cv["email"]] + ([li] if li else [])
+    bits += [re.sub(r"^https?://(www\.)?", "", u) for u in cv.get("links", [])]
     return bits + (["%s driving licence" % cv["licence"]] if cv["licence"] else [])
 
 

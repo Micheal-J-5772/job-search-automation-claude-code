@@ -157,7 +157,14 @@ python -I _claude/tools/slop.py <the new CV .txt>              # 0 FAIL; colon W
 * `letter.json`: `{"id","company","date","recipient":[…],"salutation","opening","why",
   "mapping":[[their requirement, my evidence], …3–6],"close"}`
 * `cv.json`: `{"id","company","headline","summary","group_order","items_first","cert_first",
-  "project_first","degree"}` — reorder/emphasise only; unknown skills/titles/numbers are errors.
+  "project_first","degree","include","omit","links"}` — reorder/emphasise only; unknown
+  skills/titles/numbers are errors.
+  - `"include": ["name"]` turns on Resume.md items tagged `[opt:name]` (experience bullets or
+    projects), which are off by default. Unknown names are errors. A `project_first` entry for
+    an opt project only works when that opt is included.
+  - `"omit": ["<bullet prefix>"]` leaves those experience bullets off this one CV. Each prefix
+    must match exactly one bullet. Only when the user asks to trim a CV, never to hide a gap.
+  - `"links": true` adds Resume.md's `**GitHub:**` / `**Website:**` to the contact line.
 * Both read name, contact line and headline from `docs/Resume.md`. Letters need Microsoft Word
   (COM export); CVs need Chrome or Edge.
 * `cv.py` splits a skills line on commas — **don't put commas inside a skill's brackets**.

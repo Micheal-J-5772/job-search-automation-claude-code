@@ -11,6 +11,8 @@
 **Phone:** 07000 000000
 **Driving licence:** Full UK
 **LinkedIn:** https://www.linkedin.com/in/your-profile
+**GitHub:** https://github.com/your-username
+**Website:** https://www.example.com
 **Summary:** 4+ years in software QA and test automation across web and API testing, regression
 and release testing. ISTQB-certified.
 
@@ -20,6 +22,7 @@ and release testing. ISTQB-certified.
 - Grew the automated regression suite from 20 to 150 tests.
 - Wrote and maintained UI tests in Playwright (TypeScript) on a two-week release cycle.
 - Tested REST APIs with Postman alongside UI automation.
+- [opt:perf] Ran k6 load tests on the checkout API before peak season.
 > Off-CV note example: led the release sign-off meeting twice when the QA lead was away. (Stated by Alex, 2026-01-10.)
 
 ### Software Tester — Sample Logistics plc (Sep 2021–Dec 2022) — Logistics, QA
@@ -35,6 +38,12 @@ and release testing. ISTQB-certified.
 
 ## Projects & ventures
 - **Playwright demo suite** — public GitHub repo testing a sample shop end to end.
+- [opt:drone] **Drone survey side business** — CAA-registered operator; roof and site surveys.
+
+> `[opt:name]` items (experience bullets or projects) stay off every CV unless the tailoring
+> file says `"include": ["name"]`. Use them for true facts that only suit some roles.
+> **GitHub:** and **Website:** are optional and only shown when the tailoring file says
+> `"links": true` (e.g. developer roles, where the reader will look).
 
 ## Certifications
 - ISTQB Foundation — BCS, Mar 2022
